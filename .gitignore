@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+public/assets/css/tailwind.css
+dist/
+
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars
+.vercel/
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
