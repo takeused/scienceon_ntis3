@@ -9,6 +9,10 @@ export interface Env {
   SCIENCEON_MAC_ADDRESS: string;
   /** Optional manually-issued access token (fallback when AES auto-token is unavailable). */
   SCIENCEON_ACCESS_TOKEN?: string;
+  /** Optional proxy URL for ScienceON calls (e.g. http://localhost:9090). Required when workerd HTTP/2 causes KISTI gateway to hang. */
+  SCIENCEON_PROXY_URL?: string;
+  /** Shared secret for the proxy server — must match PROXY_SECRET env var on the proxy. */
+  SCIENCEON_PROXY_SECRET?: string;
 
   // NTIS
   NTIS_API_KEY: string;

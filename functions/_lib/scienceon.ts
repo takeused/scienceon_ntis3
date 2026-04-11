@@ -28,8 +28,17 @@ const TOKEN_PATH = "/tokenrequest.do";
 const DATA_PATH = "/openapicall.do";
 const FIXED_IV = "jvHJ1EFA0IXBrxxz";
 
-/** KISTI 게이트웨이는 HTTP/2 + 기본 User-Agent 조합에서 응답 없이 hang됨. HTTP/1.1을 유도하도록 헤더를 명시한다. */
+/** KISTI 게이트웨이는 workerd의 HTTP/2에서 body를 전송하지 않음. 로컬 프록시(Node.js)를 통해 우회한다. */
 const KISTI_HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; ScienceON-Client/1.0)" };
+
+function viaProxy(env: Env, kistiUrl: string): { url: string; headers: Record<string, string> } {
+  if (!env.SCIENCEON_PROXY_URL) return { url: kistiUrl, headers: KISTI_HEADERS };
+  const base = env.SCIENCEON_PROXY_URL.replace(/\/$/, "");
+  const url = `${base}/proxy?url=${encodeURIComponent(kistiUrl)}`;
+  const headers: Record<string, string> = { ...KISTI_HEADERS };
+  if (env.SCIENCEON_PROXY_SECRET) headers["X-Proxy-Secret"] = env.SCIENCEON_PROXY_SECRET;
+  return { url, headers };
+}
 
 /** Per-instance token cache. Workers may reuse the module between invocations. */
 let cachedToken: { value: string; issuedAt: number } | null = null;
@@ -104,7 +113,8 @@ async function issueToken(env: Env): Promise<string> {
   // URL-encode the base64url string so `=` becomes %3D, matching Python's quote().
   const url = `${BASE_URL}${TOKEN_PATH}?client_id=${encodeURIComponent(env.SCIENCEON_CLIENT_ID)}&accounts=${encodeURIComponent(accounts)}`;
 
-  const res = await fetchWithRetry(url, { source: "ScienceON.token", timeoutMs: 12000, attempts: 2, headers: KISTI_HEADERS });
+  const { url: tokenUrl, headers: tokenHeaders } = viaProxy(env, url);
+  const res = await fetchWithRetry(tokenUrl, { source: "ScienceON.token", timeoutMs: 12000, attempts: 2, headers: tokenHeaders });
   let body: unknown;
   try {
     body = await res.json();
@@ -177,7 +187,8 @@ async function callOpenApi(env: Env, params: SearchParams): Promise<unknown> {
 
   let res: Response;
   try {
-    res = await fetchWithRetry(url, { source: `ScienceON.${params.target}`, timeoutMs: 12000, attempts: 2, headers: KISTI_HEADERS });
+    const { url: proxyUrl, headers: proxyHeaders } = viaProxy(env, url);
+    res = await fetchWithRetry(proxyUrl, { source: `ScienceON.${params.target}`, timeoutMs: 12000, attempts: 2, headers: proxyHeaders });
   } catch (e) {
     // On auth failure, drop the cached token so the next call retries fresh.
     if (e instanceof HttpError && (e.status === 401 || e.status === 403)) clearTokenCache();
@@ -194,6 +205,7 @@ async function callOpenApi(env: Env, params: SearchParams): Promise<unknown> {
  */
 function extractRecords(parsed: unknown): unknown[] {
   const candidates = [
+    "MetaData.recordList.record",   // actual KISTI openapicall.do format
     "SearchResultInfo.records.record",
     "searchResult.records.record",
     "SearchResultInfo.recordList.record",
@@ -219,6 +231,21 @@ function extractRecords(parsed: unknown): unknown[] {
   return [];
 }
 
+/**
+ * KISTI openapicall.do 응답의 record는 `<item metaCode="XX">값</item>` 배열.
+ * fast-xml-parser가 { item: [{ "@_metaCode": "XX", "#text": "값" }] } 로 파싱하므로
+ * metaCode를 키로 하는 플랫 객체로 변환한다.
+ */
+function normalizeKistiRecord(rec: any): Record<string, string> {
+  if (!rec || !Array.isArray(rec.item)) return rec ?? {};
+  const out: Record<string, string> = {};
+  for (const it of rec.item) {
+    const code: string = it["@_metaCode"] ?? "";
+    if (code) out[code] = asString(it["#text"] ?? it);
+  }
+  return out;
+}
+
 function pickFirst(rec: any, ...keys: string[]): unknown {
   for (const k of keys) {
     if (rec && rec[k] != null) return rec[k];
@@ -236,12 +263,13 @@ function splitAuthors(v: unknown): string[] {
 }
 
 function recordToPaper(rec: any): Paper {
+  rec = normalizeKistiRecord(rec);
   return {
     id: asString(pickFirst(rec, "CN", "cn", "Id", "id", "DocId", "docid")) || crypto.randomUUID(),
     title: asString(pickFirst(rec, "Title", "title", "TI", "ti")),
     authors: splitAuthors(pickFirst(rec, "Author", "author", "AU", "au")),
     journal: asString(pickFirst(rec, "JournalName", "journal", "JN")) || undefined,
-    year: asNumber(pickFirst(rec, "PublYear", "pyear", "PY", "year")),
+    year: asNumber(pickFirst(rec, "Pubyear", "PublYear", "pyear", "PY", "year")),
     abstract: asString(pickFirst(rec, "Abstract", "abstract", "AB")) || undefined,
     doi: asString(pickFirst(rec, "DOI", "doi")) || undefined,
     url: asString(pickFirst(rec, "ContentURL", "url", "URL", "Link")) || undefined,
@@ -249,6 +277,7 @@ function recordToPaper(rec: any): Paper {
 }
 
 function recordToPatent(rec: any): Patent {
+  rec = normalizeKistiRecord(rec);
   return {
     id: asString(pickFirst(rec, "CN", "cn", "AN", "an", "Id", "id")) || crypto.randomUUID(),
     title: asString(pickFirst(rec, "Title", "title", "TI")),
@@ -263,12 +292,13 @@ function recordToPatent(rec: any): Patent {
 }
 
 function recordToReport(rec: any): Report {
+  rec = normalizeKistiRecord(rec);
   return {
     id: asString(pickFirst(rec, "CN", "cn", "Id", "id")) || crypto.randomUUID(),
     title: asString(pickFirst(rec, "Title", "title", "TI")),
     authors: splitAuthors(pickFirst(rec, "Author", "AU", "author")),
     publisher: asString(pickFirst(rec, "Publisher", "PB", "publisher")) || undefined,
-    year: asNumber(pickFirst(rec, "PublYear", "pyear", "PY", "year")),
+    year: asNumber(pickFirst(rec, "Pubyear", "PublYear", "pyear", "PY", "year")),
     abstract: asString(pickFirst(rec, "Abstract", "AB", "abstract")) || undefined,
     url: asString(pickFirst(rec, "ContentURL", "url")) || undefined,
   };
@@ -276,6 +306,7 @@ function recordToReport(rec: any): Report {
 
 function extractTotal(parsed: unknown): number | undefined {
   const candidates = [
+    "MetaData.resultSummary.TotalCount",  // actual KISTI openapicall.do format
     "SearchResultInfo.TotalCount",
     "SearchResultInfo.totalCount",
     "searchResult.totalCount",
@@ -343,7 +374,8 @@ export class ScienceONClient {
         `&curPage=1&rowCount=1`;
       let res: Response;
       try {
-        res = await fetchWithRetry(url, { source: `ScienceON.${target}.${y}`, timeoutMs: 12000, attempts: 2, headers: KISTI_HEADERS });
+        const { url: pyUrl, headers: pyHeaders } = viaProxy(this.env, url);
+        res = await fetchWithRetry(pyUrl, { source: `ScienceON.${target}.${y}`, timeoutMs: 12000, attempts: 2, headers: pyHeaders });
       } catch (e) {
         if (e instanceof HttpError && (e.status === 401 || e.status === 403)) clearTokenCache();
         throw e;

@@ -22,9 +22,10 @@ const http = require("http");
 const PORT = Number(process.env.PORT) || 8080;
 const SECRET = process.env.PROXY_SECRET || "";
 
-/** 이 프록시가 중계를 허용하는 NTIS URL 접두사 */
+/** 이 프록시가 중계를 허용하는 URL 접두사 */
 const ALLOWED_PREFIXES = [
   "https://www.ntis.go.kr/rndopen/openApi/",
+  "https://apigateway.kisti.re.kr/",
 ];
 
 const server = http.createServer(async (req, res) => {
