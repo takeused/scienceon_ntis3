@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>워드클라우드 · ScienceON·NTIS 워크벤치</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/tailwind.css" />
+  <script src="https://code.iconify.design/3/3.1.1/iconify.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.js"></script>
+</head>
+<body class="min-h-[100dvh] bg-ink-900 text-bone-100 selection:bg-accent selection:text-ink-900">
+
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-ink-900/70 border-b border-white/[0.06]">
+    <div class="container-app flex items-center justify-between h-16">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 border border-accent/30">
+          <span class="iconify text-accent" data-icon="solar:graph-up-bold-duotone" data-width="18"></span>
+        </span>
+        <span class="text-[15px] font-bold tracking-tight">ScienceON<span class="text-accent">·</span>NTIS</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm text-bone-200">
+        <a href="/" data-nav-link class="hover:text-accent transition-colors">홈</a>
+        <a href="/search.html" data-nav-link class="hover:text-accent transition-colors">통합검색</a>
+        <a href="/network.html" data-nav-link class="hover:text-accent transition-colors">네트워크</a>
+        <a href="/wordcloud.html" data-nav-link class="hover:text-accent transition-colors">워드클라우드</a>
+        <a href="/report.html" data-nav-link class="hover:text-accent transition-colors">보고서</a>
+      </nav>
+      <button id="nav-toggle" class="md:hidden text-bone-100" aria-expanded="false" aria-controls="nav-menu" aria-label="메뉴 열기">
+        <span class="iconify" data-icon="solar:hamburger-menu-linear" data-width="24"></span>
+      </button>
+    </div>
+    <div id="nav-menu" class="hidden md:hidden border-t border-white/[0.06]">
+      <div class="container-app py-4 flex flex-col gap-3 text-sm text-bone-200">
+        <a href="/" data-nav-link>홈</a>
+        <a href="/search.html" data-nav-link>통합검색</a>
+        <a href="/investment.html" data-nav-link>투자추이</a>
+        <a href="/ministry.html" data-nav-link>부처현황</a>
+        <a href="/trend.html" data-nav-link>기술동향</a>
+        <a href="/duplicate.html" data-nav-link>중복과제</a>
+        <a href="/network.html" data-nav-link>키워드 네트워크</a>
+        <a href="/wordcloud.html" data-nav-link>워드클라우드</a>
+        <a href="/report.html" data-nav-link>보고서</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="relative overflow-hidden border-b border-white/[0.06]">
+      <div class="absolute -top-16 left-1/4 h-[360px] w-[360px] rounded-full bg-accent/[0.07] blur-3xl pointer-events-none"></div>
+      <div class="container-app py-16 md:py-20 relative">
+        <div class="max-w-4xl">
+          <span class="label-eyebrow">MODULE 07</span>
+          <h1 class="mt-4 text-3xl md:text-5xl font-extrabold tracking-tight leading-tight text-balance-wrap">
+            검색 결과의 핵심 단어를 시각화합니다.
+          </h1>
+          <p class="mt-5 text-bone-200 leading-relaxed max-w-[60ch]">
+            제목·초록·키워드에서 단어 빈도를 집계해 워드클라우드를 그립니다.
+            크기가 클수록 더 자주 등장하는 단어입니다.
+          </p>
+        </div>
+
+        <form id="wc-form" class="mt-10 grid grid-cols-1 md:grid-cols-12 gap-3 max-w-4xl">
+          <div class="md:col-span-7 field">
+            <span class="iconify text-bone-300" data-icon="solar:magnifer-linear" data-width="20"></span>
+            <input id="keyword" type="text" required autocomplete="off" placeholder="검색 키워드 — 예: 풍수해" />
+          </div>
+          <div class="md:col-span-3 field">
+            <select id="rows" class="!text-sm !text-bone-300 !w-full">
+              <option value="20">20건</option>
+              <option value="30" selected>30건</option>
+              <option value="50">50건</option>
+            </select>
+          </div>
+          <button type="submit" class="md:col-span-2 btn-primary justify-center">
+            <span class="iconify" data-icon="solar:cloud-bold" data-width="20"></span>
+            생성
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section class="container-app py-12 md:py-16">
+      <div id="errors" class="hidden mb-6"></div>
+
+      <!-- Source toggle -->
+      <div id="source-tabs" class="flex flex-wrap gap-2 mb-6">
+        <button data-src="all"      class="tab-btn" data-active="true">전체</button>
+        <button data-src="papers"   class="tab-btn">논문</button>
+        <button data-src="patents"  class="tab-btn">특허</button>
+        <button data-src="reports"  class="tab-btn">보고서</button>
+        <button data-src="projects" class="tab-btn">과제</button>
+      </div>
+
+      <!-- Cloud canvas -->
+      <div class="card-glass p-4 mb-6 flex items-center justify-center" style="min-height:420px;">
+        <canvas id="wc-canvas" width="900" height="400" style="max-width:100%;"></canvas>
+        <div id="wc-placeholder" class="text-bone-300 text-sm text-center py-20 w-full">
+          <span class="iconify text-bone-300/60 block mx-auto mb-3" data-icon="solar:cloud-bold-duotone" data-width="48"></span>
+          키워드를 입력해 워드클라우드를 생성하세요.
+        </div>
+      </div>
+
+      <!-- Frequency list -->
+      <div class="card-glass p-6 md:p-8">
+        <span class="label-eyebrow">빈도 목록</span>
+        <h2 class="mt-2 text-xl font-bold tracking-tight mb-5">상위 50개 단어</h2>
+        <div id="freq-list">
+          <div class="text-bone-300 text-sm text-center py-8">결과가 표시됩니다.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/[0.06]">
+    <div class="container-app py-6 text-[11px] text-bone-300/70 flex flex-wrap items-center justify-between gap-3">
+      <span>© 2026 국립재난안전연구원 R&amp;D 기획팀 — Internal use only</span>
+      <span class="font-mono">module 07 · wordcloud</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/common.js"></script>
+  <script type="module" src="/assets/js/wordcloud.js"></script>
+</body>
+</html>

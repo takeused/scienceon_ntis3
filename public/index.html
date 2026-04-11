@@ -24,15 +24,20 @@
         </span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm text-bone-200">
+      <nav class="hidden md:flex items-center gap-5 text-sm text-bone-200">
         <a href="/" data-nav-link class="hover:text-accent transition-colors">홈</a>
         <a href="/search.html" data-nav-link class="hover:text-accent transition-colors">통합검색</a>
         <a href="/investment.html" data-nav-link class="hover:text-accent transition-colors">투자추이</a>
+        <a href="/ministry.html" data-nav-link class="hover:text-accent transition-colors">부처현황</a>
         <a href="/trend.html" data-nav-link class="hover:text-accent transition-colors">기술동향</a>
+        <a href="/duplicate.html" data-nav-link class="hover:text-accent transition-colors">중복과제</a>
+        <a href="/network.html" data-nav-link class="hover:text-accent transition-colors">네트워크</a>
+        <a href="/wordcloud.html" data-nav-link class="hover:text-accent transition-colors">워드클라우드</a>
+        <a href="/report.html" data-nav-link class="hover:text-accent transition-colors">보고서</a>
       </nav>
 
       <div class="hidden md:flex items-center gap-3">
-        <span class="label-eyebrow">v0.1 · 사내전용</span>
+        <span class="label-eyebrow">v1.0 · 사내전용</span>
       </div>
 
       <button id="nav-toggle" class="md:hidden text-bone-100" aria-expanded="false" aria-controls="nav-menu" aria-label="메뉴 열기">
@@ -44,7 +49,12 @@
         <a href="/" data-nav-link>홈</a>
         <a href="/search.html" data-nav-link>통합검색</a>
         <a href="/investment.html" data-nav-link>투자추이</a>
+        <a href="/ministry.html" data-nav-link>부처현황</a>
         <a href="/trend.html" data-nav-link>기술동향</a>
+        <a href="/duplicate.html" data-nav-link>중복과제</a>
+        <a href="/network.html" data-nav-link>키워드 네트워크</a>
+        <a href="/wordcloud.html" data-nav-link>워드클라우드</a>
+        <a href="/report.html" data-nav-link>보고서</a>
       </div>
     </div>
   </header>
@@ -172,8 +182,7 @@
         기획 단계마다 필요한 분석을<br />8개 모듈로 분리했습니다.
       </h2>
       <p class="mt-5 text-bone-200 leading-relaxed max-w-[60ch]">
-        V1에서는 통합검색·투자추이·기술동향 3개 모듈을 우선 제공합니다.
-        나머지 5개 모듈은 운영 피드백을 반영해 순차 도입할 예정입니다.
+        8개 모듈이 모두 활성화되어 있습니다. 기획 단계에 맞게 순서대로 활용하세요.
       </p>
     </div>
 
@@ -235,61 +244,65 @@
         </p>
       </a>
 
-      <!-- Coming soon — V2 modules -->
-      <div class="md:col-span-2 card-glass p-6 opacity-60">
+      <!-- Module 4: 부처별 현황 -->
+      <a href="/ministry.html" class="md:col-span-2 card-glass p-6 group hover:border-accent/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
         <div class="flex items-start justify-between">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
-            <span class="iconify text-bone-300" data-icon="solar:layers-bold-duotone" data-width="22"></span>
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 border border-accent/30">
+            <span class="iconify text-accent" data-icon="solar:layers-bold-duotone" data-width="22"></span>
           </span>
-          <span class="text-[10px] font-semibold tracking-widest text-bone-300">04 · V2</span>
+          <span class="text-[10px] font-semibold tracking-widest text-accent">04 · ACTIVE</span>
         </div>
-        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">부처별 현황</h3>
+        <h3 class="mt-5 text-xl font-bold tracking-tight">부처별 현황</h3>
         <p class="mt-2 text-sm text-bone-300 leading-relaxed">트리맵으로 부처×분야별 투자 분포를 살펴봅니다.</p>
-      </div>
+      </a>
 
-      <div class="md:col-span-2 card-glass p-6 opacity-60">
+      <!-- Module 5: 중복과제 -->
+      <a href="/duplicate.html" class="md:col-span-2 card-glass p-6 group hover:border-accent/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
         <div class="flex items-start justify-between">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
-            <span class="iconify text-bone-300" data-icon="solar:copy-bold-duotone" data-width="22"></span>
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 border border-accent/30">
+            <span class="iconify text-accent" data-icon="solar:copy-bold-duotone" data-width="22"></span>
           </span>
-          <span class="text-[10px] font-semibold tracking-widest text-bone-300">05 · V2</span>
+          <span class="text-[10px] font-semibold tracking-widest text-accent">05 · ACTIVE</span>
         </div>
-        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">중복과제</h3>
-        <p class="mt-2 text-sm text-bone-300 leading-relaxed">NTIS AI 유사과제 + 임베딩 코사인 유사도로 중복을 탐색합니다.</p>
-      </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight">중복과제</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">NTIS AI 연관콘텐츠 추천으로 유사·중복 과제를 탐색합니다.</p>
+      </a>
 
-      <div class="md:col-span-2 card-glass p-6 opacity-60">
+      <!-- Module 6: 키워드 네트워크 -->
+      <a href="/network.html" class="md:col-span-2 card-glass p-6 group hover:border-accent/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
         <div class="flex items-start justify-between">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
-            <span class="iconify text-bone-300" data-icon="solar:link-circle-bold-duotone" data-width="22"></span>
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 border border-accent/30">
+            <span class="iconify text-accent" data-icon="solar:link-circle-bold-duotone" data-width="22"></span>
           </span>
-          <span class="text-[10px] font-semibold tracking-widest text-bone-300">06 · V2</span>
+          <span class="text-[10px] font-semibold tracking-widest text-accent">06 · ACTIVE</span>
         </div>
-        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">키워드 네트워크</h3>
-        <p class="mt-2 text-sm text-bone-300 leading-relaxed">초록 명사 동시출현으로 연구 클러스터를 그립니다.</p>
-      </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight">키워드 네트워크</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">단어 동시출현 네트워크로 연구 클러스터를 그립니다.</p>
+      </a>
 
-      <div class="md:col-span-3 card-glass p-6 opacity-60">
+      <!-- Module 7: 워드클라우드 -->
+      <a href="/wordcloud.html" class="md:col-span-3 card-glass p-6 group hover:border-accent/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
         <div class="flex items-start justify-between">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
-            <span class="iconify text-bone-300" data-icon="solar:cloud-bold-duotone" data-width="22"></span>
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 border border-accent/30">
+            <span class="iconify text-accent" data-icon="solar:cloud-bold-duotone" data-width="22"></span>
           </span>
-          <span class="text-[10px] font-semibold tracking-widest text-bone-300">07 · V2</span>
+          <span class="text-[10px] font-semibold tracking-widest text-accent">07 · ACTIVE</span>
         </div>
-        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">워드클라우드</h3>
-        <p class="mt-2 text-sm text-bone-300 leading-relaxed">한국어 명사 추출 결과를 마스크 워드클라우드로 표시합니다.</p>
-      </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight">워드클라우드</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">제목·초록·키워드의 빈도를 워드클라우드로 시각화합니다.</p>
+      </a>
 
-      <div class="md:col-span-3 card-glass p-6 opacity-60">
+      <!-- Module 8: 보고서 자동생성 -->
+      <a href="/report.html" class="md:col-span-3 card-glass p-6 group hover:border-accent/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
         <div class="flex items-start justify-between">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
-            <span class="iconify text-bone-300" data-icon="solar:document-bold-duotone" data-width="22"></span>
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 border border-accent/30">
+            <span class="iconify text-accent" data-icon="solar:document-bold-duotone" data-width="22"></span>
           </span>
-          <span class="text-[10px] font-semibold tracking-widest text-bone-300">08 · V2</span>
+          <span class="text-[10px] font-semibold tracking-widest text-accent">08 · ACTIVE</span>
         </div>
-        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">보고서 자동생성</h3>
-        <p class="mt-2 text-sm text-bone-300 leading-relaxed">검색·트렌드·중복 결과를 종합해 .docx 기획분석 보고서를 출력합니다.</p>
-      </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight">보고서 자동생성</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">검색·투자·동향 결과를 종합해 인쇄용 기획분석 초안을 생성합니다.</p>
+      </a>
 
     </div>
   </section>
@@ -329,11 +342,11 @@
             <p class="mt-1 text-bone-300 leading-relaxed">키워드별 연도별 논문·특허 건수를 라인 차트로 비교해 성장세와 정체기를 식별합니다.</p>
           </div>
         </li>
-        <li class="flex gap-5 opacity-60">
-          <span class="flex-none mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] border border-white/10 text-bone-300 text-sm font-bold num-tabular">04</span>
+        <li class="flex gap-5">
+          <span class="flex-none mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent/15 border border-accent/30 text-accent text-sm font-bold num-tabular">04</span>
           <div>
-            <h3 class="text-lg font-bold text-bone-200">초안 자동 생성 <span class="ml-2 text-xs text-bone-300 font-medium">V2</span></h3>
-            <p class="mt-1 text-bone-300 leading-relaxed">위 결과를 결합해 .docx 기획분석 보고서 초안을 자동 생성합니다.</p>
+            <h3 class="text-lg font-bold">초안 자동 생성</h3>
+            <p class="mt-1 text-bone-300 leading-relaxed">위 결과를 결합해 인쇄용 기획분석 보고서 초안을 자동 생성합니다. 브라우저 인쇄로 PDF 저장이 가능합니다.</p>
           </div>
         </li>
       </ol>
@@ -386,7 +399,7 @@
       </div>
       <div class="text-xs text-bone-300 space-y-2 md:text-right">
         <div class="text-bone-200 font-semibold mb-3">버전</div>
-        <div>v0.1 · 2026.04</div>
+        <div>v1.0 · 2026.04</div>
         <div>Cloudflare Pages + Functions</div>
       </div>
     </div>
