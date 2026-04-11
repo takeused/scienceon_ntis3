@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ScienceON · NTIS R&D 분석 워크벤치</title>
+  <meta name="description" content="국립재난안전연구원 내부 R&D 기획팀을 위한 ScienceON·NTIS API 통합 분석 도구. 논문·특허·보고서·국가과제 1.87억 건을 단일 검색창에서." />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/tailwind.css" />
+  <script src="https://code.iconify.design/3/3.1.1/iconify.min.js" defer></script>
+</head>
+<body class="min-h-[100dvh] bg-ink-900 text-bone-100 selection:bg-accent selection:text-ink-900">
+
+  <!-- ─────────────── Navigation ─────────────── -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-ink-900/70 border-b border-white/[0.06]">
+    <div class="container-app flex items-center justify-between h-16">
+      <a href="/" class="flex items-center gap-2.5 group">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 border border-accent/30">
+          <span class="iconify text-accent" data-icon="solar:graph-up-bold-duotone" data-width="18"></span>
+        </span>
+        <span class="text-[15px] font-bold tracking-tight">
+          ScienceON<span class="text-accent">·</span>NTIS
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm text-bone-200">
+        <a href="/" data-nav-link class="hover:text-accent transition-colors">홈</a>
+        <a href="/search.html" data-nav-link class="hover:text-accent transition-colors">통합검색</a>
+        <a href="/investment.html" data-nav-link class="hover:text-accent transition-colors">투자추이</a>
+        <a href="/trend.html" data-nav-link class="hover:text-accent transition-colors">기술동향</a>
+      </nav>
+
+      <div class="hidden md:flex items-center gap-3">
+        <span class="label-eyebrow">v0.1 · 사내전용</span>
+      </div>
+
+      <button id="nav-toggle" class="md:hidden text-bone-100" aria-expanded="false" aria-controls="nav-menu" aria-label="메뉴 열기">
+        <span class="iconify" data-icon="solar:hamburger-menu-linear" data-width="24"></span>
+      </button>
+    </div>
+    <div id="nav-menu" class="hidden md:hidden border-t border-white/[0.06]">
+      <div class="container-app py-4 flex flex-col gap-3 text-sm text-bone-200">
+        <a href="/" data-nav-link>홈</a>
+        <a href="/search.html" data-nav-link>통합검색</a>
+        <a href="/investment.html" data-nav-link>투자추이</a>
+        <a href="/trend.html" data-nav-link>기술동향</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─────────────── Hero ─────────────── -->
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-noise opacity-60 pointer-events-none"></div>
+    <div class="absolute -top-24 -right-24 h-[480px] w-[480px] rounded-full bg-accent/[0.08] blur-3xl pointer-events-none"></div>
+
+    <div class="container-app py-20 md:py-28 lg:py-36 relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <!-- Left 8/12 -->
+        <div class="lg:col-span-8 animate-fade-up">
+          <span class="label-eyebrow">
+            <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+            R&D 기획분석 워크벤치 · 사내 5인 전용
+          </span>
+
+          <h1 class="mt-6 text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-extrabold tracking-tightest leading-[1.05] text-balance-wrap">
+            논문 1억 3,780만 건과<br />
+            국가R&D 과제를<br />
+            <span class="text-accent">하나의 검색창</span>에서.
+          </h1>
+
+          <p class="mt-7 max-w-[58ch] text-base md:text-lg leading-relaxed text-bone-200">
+            국립재난안전연구원 신규사업 기획 단계에서 ScienceON 21종, NTIS 8종 API를
+            한 곳에서 호출합니다. 특허·보고서·과제 메타정보를 같은 화면에 모아
+            예산 추이와 기술동향을 시각화하고, 근거조사 시간을 단축합니다.
+          </p>
+
+          <div class="mt-10 flex flex-col sm:flex-row gap-4">
+            <a href="/search.html" class="btn-primary">
+              <span class="iconify" data-icon="solar:magnifer-zoom-in-bold" data-width="20"></span>
+              통합검색 시작하기
+            </a>
+            <a href="#modules" class="btn-ghost">
+              <span class="iconify" data-icon="solar:layers-minimalistic-linear" data-width="18"></span>
+              8개 모듈 살펴보기
+            </a>
+          </div>
+
+          <dl class="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 max-w-2xl">
+            <div>
+              <dt class="text-xs text-bone-300 uppercase tracking-wider">ScienceON</dt>
+              <dd class="mt-1 text-2xl font-bold num-tabular">1.87억<span class="text-sm text-bone-300 font-medium ml-1">건</span></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-bone-300 uppercase tracking-wider">NTIS</dt>
+              <dd class="mt-1 text-2xl font-bold num-tabular">1.42억<span class="text-sm text-bone-300 font-medium ml-1">건</span></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-bone-300 uppercase tracking-wider">API</dt>
+              <dd class="mt-1 text-2xl font-bold num-tabular">29<span class="text-sm text-bone-300 font-medium ml-1">종</span></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-bone-300 uppercase tracking-wider">부처·기관</dt>
+              <dd class="mt-1 text-2xl font-bold num-tabular">120+</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Right 4/12: console card -->
+        <div class="lg:col-span-4 animate-fade-up [animation-delay:120ms]">
+          <div class="card-glass p-1.5">
+            <div class="card-inner !p-5 bg-ink-850/60">
+              <div class="flex items-center gap-2 text-xs text-bone-300">
+                <span class="h-2.5 w-2.5 rounded-full bg-red-500/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-yellow-500/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-500/80"></span>
+                <span class="ml-auto font-mono">api.kisti.re.kr</span>
+              </div>
+              <pre class="mt-4 text-[12px] leading-relaxed text-bone-100 font-mono whitespace-pre-wrap"><span class="text-accent">POST</span> /api/search
+{
+  "keyword": "재난안전",
+  "rows": 20
+}
+
+<span class="text-emerald-400">200 OK</span>
+{
+  "papers":   <span class="text-bone-200">{ items: 20, total: 12473 }</span>,
+  "patents":  <span class="text-bone-200">{ items: 20, total:  3819 }</span>,
+  "reports":  <span class="text-bone-200">{ items: 20, total:   447 }</span>,
+  "projects": <span class="text-bone-200">{ items: 20, total:  1056 }</span>
+}</pre>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-3 gap-3">
+            <div class="card-glass px-3 py-3 text-center">
+              <div class="text-[11px] text-bone-300 uppercase tracking-wider">병렬 호출</div>
+              <div class="mt-1 text-lg font-bold num-tabular">4-way</div>
+            </div>
+            <div class="card-glass px-3 py-3 text-center">
+              <div class="text-[11px] text-bone-300 uppercase tracking-wider">평균 응답</div>
+              <div class="mt-1 text-lg font-bold num-tabular">~1.4s</div>
+            </div>
+            <div class="card-glass px-3 py-3 text-center">
+              <div class="text-[11px] text-bone-300 uppercase tracking-wider">캐시 TTL</div>
+              <div class="mt-1 text-lg font-bold num-tabular">20h</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── Trust strip ─────────────── -->
+  <section class="border-y border-white/[0.06] bg-ink-850/40">
+    <div class="container-app py-7 flex flex-wrap items-center justify-between gap-y-4 gap-x-10 text-bone-300">
+      <div class="text-xs uppercase tracking-[0.18em] text-bone-300/80">데이터 출처</div>
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
+        <span class="inline-flex items-center gap-2"><span class="iconify text-accent" data-icon="solar:document-text-bold" data-width="16"></span>KISTI ScienceON</span>
+        <span class="inline-flex items-center gap-2"><span class="iconify text-accent" data-icon="solar:graph-bold" data-width="16"></span>NTIS 국가R&amp;D</span>
+        <span class="inline-flex items-center gap-2"><span class="iconify text-accent" data-icon="solar:case-bold" data-width="16"></span>국가R&amp;D 성과</span>
+        <span class="inline-flex items-center gap-2"><span class="iconify text-accent" data-icon="solar:tag-bold" data-width="16"></span>이슈키워드 서비스</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── 8 Modules — asymmetric Bento ─────────────── -->
+  <section id="modules" class="container-app py-24 md:py-32">
+    <div class="max-w-3xl">
+      <span class="label-eyebrow">기능 모듈</span>
+      <h2 class="mt-4 text-3xl md:text-5xl font-bold tracking-tight leading-tight text-balance-wrap">
+        기획 단계마다 필요한 분석을<br />8개 모듈로 분리했습니다.
+      </h2>
+      <p class="mt-5 text-bone-200 leading-relaxed max-w-[60ch]">
+        V1에서는 통합검색·투자추이·기술동향 3개 모듈을 우선 제공합니다.
+        나머지 5개 모듈은 운영 피드백을 반영해 순차 도입할 예정입니다.
+      </p>
+    </div>
+
+    <div class="mt-14 grid grid-cols-1 md:grid-cols-6 auto-rows-[minmax(180px,auto)] gap-4">
+
+      <!-- Module 1 — large feature: 통합검색 -->
+      <a href="/search.html" class="md:col-span-4 md:row-span-2 card-glass relative overflow-hidden p-8 group hover:border-accent/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+        <div class="absolute -top-16 -right-16 h-64 w-64 rounded-full bg-accent/10 blur-3xl group-hover:bg-accent/15 transition"></div>
+        <div class="relative h-full flex flex-col justify-between gap-8">
+          <div>
+            <span class="inline-flex items-center gap-2 text-xs text-accent font-semibold tracking-wider">
+              <span class="h-1 w-6 bg-accent"></span>
+              MODULE 01 · ACTIVE
+            </span>
+            <h3 class="mt-4 text-2xl md:text-4xl font-bold tracking-tight leading-tight">통합검색</h3>
+            <p class="mt-3 text-bone-200 leading-relaxed max-w-[42ch]">
+              단일 검색어로 ScienceON 논문·특허·보고서와 NTIS 국가R&amp;D 과제를
+              병렬 조회합니다. 결과는 유형별 탭으로 분리되며 부분 실패가 있어도
+              가능한 데이터부터 표시합니다.
+            </p>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex gap-3">
+              <span class="rounded-full bg-white/[0.06] border border-white/10 px-3 py-1 text-xs text-bone-200">논문</span>
+              <span class="rounded-full bg-white/[0.06] border border-white/10 px-3 py-1 text-xs text-bone-200">특허</span>
+              <span class="rounded-full bg-white/[0.06] border border-white/10 px-3 py-1 text-xs text-bone-200">보고서</span>
+              <span class="rounded-full bg-white/[0.06] border border-white/10 px-3 py-1 text-xs text-bone-200">과제</span>
+            </div>
+            <span class="iconify text-accent group-hover:translate-x-1 transition-transform" data-icon="solar:arrow-right-linear" data-width="28"></span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Module 2: 투자추이 -->
+      <a href="/investment.html" class="md:col-span-2 card-glass p-6 group hover:border-accent/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+        <div class="flex items-start justify-between">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 border border-accent/30">
+            <span class="iconify text-accent" data-icon="solar:chart-square-bold-duotone" data-width="22"></span>
+          </span>
+          <span class="text-[10px] font-semibold tracking-widest text-accent">02 · ACTIVE</span>
+        </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight">투자추이</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">
+          NTIS 과제 데이터에서 연도·부처별 R&amp;D 예산을 집계해 시각화합니다.
+        </p>
+      </a>
+
+      <!-- Module 5: 기술동향 (NOTE: numbered 03 in our V1 ordering) -->
+      <a href="/trend.html" class="md:col-span-2 card-glass p-6 group hover:border-accent/40 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+        <div class="flex items-start justify-between">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 border border-accent/30">
+            <span class="iconify text-accent" data-icon="solar:graph-new-up-bold-duotone" data-width="22"></span>
+          </span>
+          <span class="text-[10px] font-semibold tracking-widest text-accent">03 · ACTIVE</span>
+        </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight">기술동향</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">
+          키워드별 논문·특허 발행 추이를 연도 라인 차트로 비교합니다.
+        </p>
+      </a>
+
+      <!-- Coming soon — V2 modules -->
+      <div class="md:col-span-2 card-glass p-6 opacity-60">
+        <div class="flex items-start justify-between">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
+            <span class="iconify text-bone-300" data-icon="solar:layers-bold-duotone" data-width="22"></span>
+          </span>
+          <span class="text-[10px] font-semibold tracking-widest text-bone-300">04 · V2</span>
+        </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">부처별 현황</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">트리맵으로 부처×분야별 투자 분포를 살펴봅니다.</p>
+      </div>
+
+      <div class="md:col-span-2 card-glass p-6 opacity-60">
+        <div class="flex items-start justify-between">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
+            <span class="iconify text-bone-300" data-icon="solar:copy-bold-duotone" data-width="22"></span>
+          </span>
+          <span class="text-[10px] font-semibold tracking-widest text-bone-300">05 · V2</span>
+        </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">중복과제</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">NTIS AI 유사과제 + 임베딩 코사인 유사도로 중복을 탐색합니다.</p>
+      </div>
+
+      <div class="md:col-span-2 card-glass p-6 opacity-60">
+        <div class="flex items-start justify-between">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
+            <span class="iconify text-bone-300" data-icon="solar:link-circle-bold-duotone" data-width="22"></span>
+          </span>
+          <span class="text-[10px] font-semibold tracking-widest text-bone-300">06 · V2</span>
+        </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">키워드 네트워크</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">초록 명사 동시출현으로 연구 클러스터를 그립니다.</p>
+      </div>
+
+      <div class="md:col-span-3 card-glass p-6 opacity-60">
+        <div class="flex items-start justify-between">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
+            <span class="iconify text-bone-300" data-icon="solar:cloud-bold-duotone" data-width="22"></span>
+          </span>
+          <span class="text-[10px] font-semibold tracking-widest text-bone-300">07 · V2</span>
+        </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">워드클라우드</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">한국어 명사 추출 결과를 마스크 워드클라우드로 표시합니다.</p>
+      </div>
+
+      <div class="md:col-span-3 card-glass p-6 opacity-60">
+        <div class="flex items-start justify-between">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10">
+            <span class="iconify text-bone-300" data-icon="solar:document-bold-duotone" data-width="22"></span>
+          </span>
+          <span class="text-[10px] font-semibold tracking-widest text-bone-300">08 · V2</span>
+        </div>
+        <h3 class="mt-5 text-xl font-bold tracking-tight text-bone-200">보고서 자동생성</h3>
+        <p class="mt-2 text-sm text-bone-300 leading-relaxed">검색·트렌드·중복 결과를 종합해 .docx 기획분석 보고서를 출력합니다.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─────────────── Workflow / How it fits ─────────────── -->
+  <section class="border-t border-white/[0.06] bg-ink-850/30">
+    <div class="container-app py-24 md:py-32 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <span class="label-eyebrow">기획 워크플로</span>
+        <h2 class="mt-4 text-3xl md:text-4xl font-bold tracking-tight leading-tight">
+          신규사업 기획서 한 부를 만들 때<br />보통 4단계를 거칩니다.
+        </h2>
+        <p class="mt-5 text-bone-200 leading-relaxed">
+          본 도구는 ① 근거조사와 ② 동향분석을 자동화해
+          ③ 분석 시간과 ④ 작성 시간을 줄이도록 설계되었습니다.
+        </p>
+      </div>
+      <ol class="lg:col-span-7 space-y-6">
+        <li class="flex gap-5">
+          <span class="flex-none mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent/15 border border-accent/30 text-accent text-sm font-bold num-tabular">01</span>
+          <div>
+            <h3 class="text-lg font-bold">키워드 정의 · 통합 검색</h3>
+            <p class="mt-1 text-bone-300 leading-relaxed">분야 키워드를 입력하면 ScienceON·NTIS 4종을 한 번에 조회합니다. 결과 탭별 건수와 상위 항목을 즉시 확인합니다.</p>
+          </div>
+        </li>
+        <li class="flex gap-5">
+          <span class="flex-none mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent/15 border border-accent/30 text-accent text-sm font-bold num-tabular">02</span>
+          <div>
+            <h3 class="text-lg font-bold">예산 추이 확인</h3>
+            <p class="mt-1 text-bone-300 leading-relaxed">최근 10년의 NTIS 과제 데이터로 부처·연도별 정부출연금과 총사업비를 시각화합니다.</p>
+          </div>
+        </li>
+        <li class="flex gap-5">
+          <span class="flex-none mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent/15 border border-accent/30 text-accent text-sm font-bold num-tabular">03</span>
+          <div>
+            <h3 class="text-lg font-bold">기술동향 비교</h3>
+            <p class="mt-1 text-bone-300 leading-relaxed">키워드별 연도별 논문·특허 건수를 라인 차트로 비교해 성장세와 정체기를 식별합니다.</p>
+          </div>
+        </li>
+        <li class="flex gap-5 opacity-60">
+          <span class="flex-none mt-1 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] border border-white/10 text-bone-300 text-sm font-bold num-tabular">04</span>
+          <div>
+            <h3 class="text-lg font-bold text-bone-200">초안 자동 생성 <span class="ml-2 text-xs text-bone-300 font-medium">V2</span></h3>
+            <p class="mt-1 text-bone-300 leading-relaxed">위 결과를 결합해 .docx 기획분석 보고서 초안을 자동 생성합니다.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ─────────────── CTA ─────────────── -->
+  <section class="container-app py-24 md:py-32">
+    <div class="card-glass relative overflow-hidden p-10 md:p-16">
+      <div class="absolute inset-0 bg-noise opacity-50 pointer-events-none"></div>
+      <div class="absolute -bottom-32 -left-32 h-[420px] w-[420px] rounded-full bg-accent/10 blur-3xl pointer-events-none"></div>
+      <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-8">
+          <h2 class="text-3xl md:text-5xl font-bold tracking-tight leading-tight text-balance-wrap">
+            첫 번째 키워드를 입력해<br />검색 결과를 확인해 보세요.
+          </h2>
+          <p class="mt-5 text-bone-200 leading-relaxed max-w-[58ch]">
+            5명 내부 사용자만 접근 가능합니다. 외부 노출을 막기 위해 Cloudflare Access를
+            적용하고, 모든 외부 API 호출은 서버측에서만 이루어집니다.
+          </p>
+        </div>
+        <div class="lg:col-span-4 flex lg:justify-end">
+          <a href="/search.html" class="btn-primary !px-9 !py-4 text-base">
+            <span class="iconify" data-icon="solar:magnifer-bold" data-width="22"></span>
+            검색 시작
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── Footer ─────────────── -->
+  <footer class="border-t border-white/[0.06]">
+    <div class="container-app py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-accent/15 border border-accent/30">
+            <span class="iconify text-accent" data-icon="solar:graph-up-bold-duotone" data-width="14"></span>
+          </span>
+          <span class="text-sm font-bold">ScienceON·NTIS 워크벤치</span>
+        </div>
+        <p class="mt-4 text-xs text-bone-300 leading-relaxed max-w-[36ch]">
+          국립재난안전연구원 R&amp;D 기획팀 사내 도구. 외부 노출 금지.
+        </p>
+      </div>
+      <div class="text-xs text-bone-300 space-y-2">
+        <div class="text-bone-200 font-semibold mb-3">데이터 출처</div>
+        <div>KISTI ScienceON · apigateway.kisti.re.kr</div>
+        <div>NTIS 국가R&amp;D · ntis.go.kr/rndopen</div>
+      </div>
+      <div class="text-xs text-bone-300 space-y-2 md:text-right">
+        <div class="text-bone-200 font-semibold mb-3">버전</div>
+        <div>v0.1 · 2026.04</div>
+        <div>Cloudflare Pages + Functions</div>
+      </div>
+    </div>
+    <div class="container-app py-6 border-t border-white/[0.06] text-[11px] text-bone-300/70 flex flex-wrap items-center justify-between gap-3">
+      <span>© 2026 국립재난안전연구원 R&amp;D 기획팀 — Internal use only</span>
+      <span class="font-mono">build · cf-pages</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/common.js"></script>
+</body>
+</html>
