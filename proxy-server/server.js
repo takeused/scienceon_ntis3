@@ -38,14 +38,6 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // 인증 검사
-  if (SECRET && req.headers["x-proxy-secret"] !== SECRET) {
-    res.writeHead(401, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Unauthorized");
-    console.warn(`[${new Date().toISOString()}] 401 Unauthorized from ${req.socket.remoteAddress}`);
-    return;
-  }
-
   let reqUrl;
   try {
     reqUrl = new URL(req.url, `http://localhost:${PORT}`);
@@ -55,10 +47,18 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // /health 엔드포인트 — 동작 확인용
+  // /health 엔드포인트 — 인증 없이 접근 가능 (모니터링용)
   if (reqUrl.pathname === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ status: "ok", ts: new Date().toISOString() }));
+    return;
+  }
+
+  // 인증 검사 (/health 제외)
+  if (SECRET && req.headers["x-proxy-secret"] !== SECRET) {
+    res.writeHead(401, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Unauthorized");
+    console.warn(`[${new Date().toISOString()}] 401 Unauthorized from ${req.socket.remoteAddress}`);
     return;
   }
 
