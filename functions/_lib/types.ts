@@ -74,3 +74,23 @@ export interface TrendResponse {
   patents: Array<{ year: number; count: number }>;
   errors: Array<{ source: string; message: string }>;
 }
+
+export interface RelatedItem {
+  id: string;
+  type: "project" | "paper" | "patent" | "report";
+  title: string;
+  ministry?: string;
+  agency?: string;
+  year?: number;
+  similarity?: number;
+  url?: string;
+}
+
+export interface DuplicateResponse {
+  query: { projectId?: string; keyword?: string };
+  /** AI-based related content from NTIS 연관콘텐츠 API */
+  related: RelatedItem[];
+  /** Keyword-overlap projects from NTIS search (fallback / supplement) */
+  similar: RDProject[];
+  errors: Array<{ source: string; message: string }>;
+}

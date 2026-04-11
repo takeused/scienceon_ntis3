@@ -17,9 +17,10 @@
 import { HttpError, type Env } from "./env";
 import { fetchWithRetry, buildQuery } from "./http";
 import { parseXml, asArray, asString, asNumber, pluck } from "./xml";
-import type { RDProject } from "./types";
+import type { RDProject, RelatedItem } from "./types";
 
 const PROJECT_SEARCH_URL = "https://www.ntis.go.kr/rndopen/openApi/public_project";
+const RELATED_CONTENT_URL = "https://www.ntis.go.kr/rndopen/openApi/relContents";
 
 interface NtisSearchParams {
   keyword?: string;
@@ -33,6 +34,36 @@ interface NtisSearchParams {
 
 export class NTISClient {
   constructor(private env: Env) {}
+
+  /**
+   * NTIS 연관콘텐츠 추천 서비스 (AI-based related content).
+   * Takes a project ID or keyword and returns related projects/papers/patents/reports.
+   * Endpoint: POST https://www.ntis.go.kr/rndopen/openApi/relContents
+   */
+  async relatedContent(params: {
+    projectId?: string;
+    keyword?: string;
+    numOfRows?: number;
+  }): Promise<RelatedItem[]> {
+    if (!this.env.NTIS_API_KEY) {
+      throw new HttpError("NTIS.relContents", 500, "Missing NTIS_API_KEY env var");
+    }
+    const query = buildQuery(RELATED_CONTENT_URL, {
+      ServiceKey: this.env.NTIS_API_KEY,
+      projectNumber: params.projectId ?? "",
+      keyword: params.keyword ?? "",
+      numOfRows: params.numOfRows ?? 20,
+    });
+
+    const res = await fetchWithRetry(query, {
+      source: "NTIS.relContents",
+      timeoutMs: 12000,
+      attempts: 2,
+    });
+    const text = await res.text();
+    const parsed = parseXml(text);
+    return extractRelated(parsed);
+  }
 
   async searchProjects(params: NtisSearchParams): Promise<{ items: RDProject[]; total?: number }> {
     if (!this.env.NTIS_API_KEY) {
@@ -121,6 +152,29 @@ function splitKeywords(v: unknown): string[] {
     .split(/[,;|·]/g)
     .map((x) => x.trim())
     .filter(Boolean);
+}
+
+function extractRelated(parsed: unknown): RelatedItem[] {
+  const records = extractRecords(parsed);
+  return records.map((rec: any): RelatedItem => {
+    const type = (() => {
+      const t = asString(pickFirst(rec, "contentType", "type", "콘텐츠유형"))?.toLowerCase() ?? "";
+      if (t.includes("paper") || t.includes("논문")) return "paper";
+      if (t.includes("patent") || t.includes("특허")) return "patent";
+      if (t.includes("report") || t.includes("보고서")) return "report";
+      return "project";
+    })();
+    return {
+      id: asString(pickFirst(rec, "projectNumber", "contentId", "id")) || crypto.randomUUID(),
+      type,
+      title: asString(pickFirst(rec, "projectName", "title", "제목", "과제명")) || "(제목 없음)",
+      ministry: asString(pickFirst(rec, "ministryName", "부처명")) || undefined,
+      agency: asString(pickFirst(rec, "researchAgencyName", "agencyName", "수행기관")) || undefined,
+      year: asNumber(pickFirst(rec, "researchYear", "year", "연도")),
+      similarity: asNumber(pickFirst(rec, "similarityScore", "score", "유사도")),
+      url: asString(pickFirst(rec, "url", "contentUrl")) || undefined,
+    };
+  });
 }
 
 function recordToProject(rec: any): RDProject {
