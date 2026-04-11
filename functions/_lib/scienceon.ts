@@ -28,6 +28,9 @@ const TOKEN_PATH = "/tokenrequest.do";
 const DATA_PATH = "/openapicall.do";
 const FIXED_IV = "jvHJ1EFA0IXBrxxz";
 
+/** KISTI 게이트웨이는 HTTP/2 + 기본 User-Agent 조합에서 응답 없이 hang됨. HTTP/1.1을 유도하도록 헤더를 명시한다. */
+const KISTI_HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; ScienceON-Client/1.0)" };
+
 /** Per-instance token cache. Workers may reuse the module between invocations. */
 let cachedToken: { value: string; issuedAt: number } | null = null;
 const TOKEN_TTL_MS = 20 * 60 * 60 * 1000; // 20h, KISTI tokens are ~24h
@@ -101,7 +104,7 @@ async function issueToken(env: Env): Promise<string> {
   // URL-encode the base64url string so `=` becomes %3D, matching Python's quote().
   const url = `${BASE_URL}${TOKEN_PATH}?client_id=${encodeURIComponent(env.SCIENCEON_CLIENT_ID)}&accounts=${encodeURIComponent(accounts)}`;
 
-  const res = await fetchWithRetry(url, { source: "ScienceON.token", timeoutMs: 12000, attempts: 2 });
+  const res = await fetchWithRetry(url, { source: "ScienceON.token", timeoutMs: 12000, attempts: 2, headers: KISTI_HEADERS });
   let body: unknown;
   try {
     body = await res.json();
@@ -174,7 +177,7 @@ async function callOpenApi(env: Env, params: SearchParams): Promise<unknown> {
 
   let res: Response;
   try {
-    res = await fetchWithRetry(url, { source: `ScienceON.${params.target}`, timeoutMs: 12000, attempts: 2 });
+    res = await fetchWithRetry(url, { source: `ScienceON.${params.target}`, timeoutMs: 12000, attempts: 2, headers: KISTI_HEADERS });
   } catch (e) {
     // On auth failure, drop the cached token so the next call retries fresh.
     if (e instanceof HttpError && (e.status === 401 || e.status === 403)) clearTokenCache();
@@ -340,7 +343,7 @@ export class ScienceONClient {
         `&curPage=1&rowCount=1`;
       let res: Response;
       try {
-        res = await fetchWithRetry(url, { source: `ScienceON.${target}.${y}`, timeoutMs: 12000, attempts: 2 });
+        res = await fetchWithRetry(url, { source: `ScienceON.${target}.${y}`, timeoutMs: 12000, attempts: 2, headers: KISTI_HEADERS });
       } catch (e) {
         if (e instanceof HttpError && (e.status === 401 || e.status === 403)) clearTokenCache();
         throw e;
