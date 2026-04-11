@@ -22,6 +22,20 @@ import type { RDProject, RelatedItem } from "./types";
 const PROJECT_SEARCH_URL = "https://www.ntis.go.kr/rndopen/openApi/public_project";
 const RELATED_CONTENT_URL = "https://www.ntis.go.kr/rndopen/openApi/relContents";
 
+/**
+ * If NTIS_PROXY_URL is set, route the request through the local proxy server
+ * (needed when NTIS API requires a specific outbound IP).
+ * Returns the final URL and any extra headers to include.
+ */
+function via(env: Env, ntisUrl: string): { url: string; headers?: Record<string, string> } {
+  if (!env.NTIS_PROXY_URL) return { url: ntisUrl };
+  const proxyBase = env.NTIS_PROXY_URL.replace(/\/$/, "");
+  const url = `${proxyBase}/proxy?url=${encodeURIComponent(ntisUrl)}`;
+  const headers: Record<string, string> = {};
+  if (env.NTIS_PROXY_SECRET) headers["X-Proxy-Secret"] = env.NTIS_PROXY_SECRET;
+  return { url, headers };
+}
+
 interface NtisSearchParams {
   keyword?: string;
   /** 과제수행연도 (단일년도 또는 시작년도) */
@@ -48,17 +62,19 @@ export class NTISClient {
     if (!this.env.NTIS_API_KEY) {
       throw new HttpError("NTIS.relContents", 500, "Missing NTIS_API_KEY env var");
     }
-    const query = buildQuery(RELATED_CONTENT_URL, {
+    const ntisUrl = buildQuery(RELATED_CONTENT_URL, {
       ServiceKey: this.env.NTIS_API_KEY,
       projectNumber: params.projectId ?? "",
       keyword: params.keyword ?? "",
       numOfRows: params.numOfRows ?? 20,
     });
+    const { url: query, headers } = via(this.env, ntisUrl);
 
     const res = await fetchWithRetry(query, {
       source: "NTIS.relContents",
       timeoutMs: 12000,
       attempts: 2,
+      headers,
     });
     const text = await res.text();
     const parsed = parseXml(text);
@@ -73,7 +89,7 @@ export class NTISClient {
     // NTIS expects ServiceKey already URL-encoded; we hand it to URLSearchParams which
     // re-encodes by default. To avoid double-encoding for keys that already contain
     // %-escapes, we hand-build the URL.
-    const query = buildQuery(PROJECT_SEARCH_URL, {
+    const ntisUrl = buildQuery(PROJECT_SEARCH_URL, {
       ServiceKey: this.env.NTIS_API_KEY,
       query: params.keyword ?? "",
       searchYear: params.searchYear ?? "",
@@ -82,8 +98,9 @@ export class NTISClient {
       numOfRows: params.numOfRows ?? 20,
       addQuery: "",
     });
+    const { url: query, headers } = via(this.env, ntisUrl);
 
-    const res = await fetchWithRetry(query, { source: "NTIS.project", timeoutMs: 12000, attempts: 2 });
+    const res = await fetchWithRetry(query, { source: "NTIS.project", timeoutMs: 12000, attempts: 2, headers });
     const text = await res.text();
     const parsed = parseXml(text);
 

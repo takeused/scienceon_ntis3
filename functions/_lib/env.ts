@@ -12,6 +12,10 @@ export interface Env {
 
   // NTIS
   NTIS_API_KEY: string;
+  /** Optional proxy URL for NTIS calls (e.g. http://1.252.84.41:8080). Required when NTIS restricts by IP. */
+  NTIS_PROXY_URL?: string;
+  /** Shared secret for the proxy server — must match PROXY_SECRET env var on the proxy. */
+  NTIS_PROXY_SECRET?: string;
 }
 
 export interface ApiError {
